@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Gerador do Portal do Agente · Trânsito Guarapuava</title>
+<style>
+*{box-sizing:border-box}body{margin:0;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:#EDF4FF;color:#0C1B3F}
+header{background:linear-gradient(120deg,#071436,#1748B8 60%,#3FA2F6);color:#fff;padding:22px 24px}
+header h1{margin:0;font-size:1.4rem}header p{margin:6px 0 0;opacity:.85}
+main{max-width:920px;margin:0 auto;padding:24px}
+section{background:#fff;border-radius:18px;padding:20px 22px;margin-bottom:18px;box-shadow:0 10px 26px -14px rgba(12,42,120,.35)}
+h2{font-size:1.1rem;margin:0 0 10px}ol{margin:0;padding-left:20px;line-height:1.6}
+label{display:block;font-weight:700;margin:12px 0 6px}
+textarea,input{width:100%;font:14px/1.45 ui-monospace,SFMono-Regular,Menlo,monospace;padding:12px;border-radius:12px;border:2px solid #D5E2FA;background:#F8FBFF}
+input{font-family:inherit;font-size:16px}
+textarea{min-height:260px}
+.linha{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+button{font:inherit;font-weight:800;border:0;border-radius:12px;padding:12px 18px;cursor:pointer;background:#1F5FD1;color:#fff;margin-top:14px}
+button.sec{background:#E4EEFF;color:#1F5FD1}
+.msg{font-weight:700;margin-top:10px;min-height:1.2em}.msg.erro{color:#D7262E}.msg.ok{color:#13A866}
+code{background:#EDF4FF;padding:2px 6px;border-radius:6px}
+.aviso{background:#FFFBEA;border:1px solid #F5DF90;border-radius:12px;padding:12px 14px;font-weight:600}
+</style>
+</head>
+<body>
+<header><h1>Gerador do Portal do Agente</h1><p>Troca a senha e os links da área restrita do site Trânsito Guarapuava. Tudo roda neste navegador: nada é enviado pra lugar nenhum.</p></header>
+<main>
+<section>
+  <h2>Como usar</h2>
+  <ol>
+    <li>Edite a lista de links abaixo. Link sem endereço (<code>"url": ""</code>) aparece como "link a definir".</li>
+    <li>Escolha a senha nova e clique em <b>Gerar bloco</b>.</li>
+    <li>No <code>index.html</code>, procure a linha que começa com <code>&lt;script type="application/json" id="portal-dados"&gt;</code> e troque a linha inteira pelo bloco gerado.</li>
+    <li>Publique o <code>index.html</code> e avise a senha nova só para os agentes.</li>
+  </ol>
+  <p class="aviso">Ícones disponíveis para cada categoria: <code>capelo</code>, <code>tela</code>, <code>livro</code>, <code>mural</code>, <code>prancheta</code>. Esta página não precisa ir para o servidor.</p>
+</section>
+<section>
+  <h2>1. Quer partir dos links que já estão no site? (opcional)</h2>
+  <label for="blocoAtual">Cole aqui a linha <code>portal-dados</code> atual do index.html</label>
+  <textarea id="blocoAtual" style="min-height:90px" placeholder='&lt;script type="application/json" id="portal-dados"&gt;{"v":1,...}&lt;/script&gt;'></textarea>
+  <label for="senhaAtual">Senha atual</label>
+  <input type="password" id="senhaAtual">
+  <button class="sec" id="btnAbrir">Abrir links atuais</button>
+  <p class="msg" id="msgAbrir"></p>
+</section>
+<section>
+  <h2>2. Links do portal</h2>
+  <label for="json">Lista de categorias e links (formato JSON)</label>
+  <textarea id="json"></textarea>
+  <div class="linha">
+    <div><label for="senha1">Senha nova</label><input type="password" id="senha1" autocomplete="new-password"></div>
+    <div><label for="senha2">Repita a senha</label><input type="password" id="senha2" autocomplete="new-password"></div>
+  </div>
+  <button id="btnGerar">Gerar bloco</button>
+  <p class="msg" id="msgGerar"></p>
+</section>
+<section>
+  <h2>3. Bloco pronto para colar no index.html</h2>
+  <textarea id="saida" readonly style="min-height:120px"></textarea>
+  <button class="sec" id="btnCopiar">Copiar bloco</button>
+  <p class="msg" id="msgCopiar"></p>
+</section>
+</main>
+<script>
+const EXEMPLO = {"categorias": [{"nome": "Formação continuada", "icone": "capelo", "links": [{"titulo": "Plataforma de Formação Continuada", "descricao": "Trilhas e módulos do programa de formação dos agentes", "url": ""}]}, {"nome": "Cursos EAD e presenciais", "icone": "tela", "links": [{"titulo": "Plataforma de cursos EAD", "descricao": "Cursos especializados a distância", "url": ""}, {"titulo": "Agenda de cursos presenciais", "descricao": "Datas, vagas e inscrições", "url": ""}]}, {"nome": "Biblioteca técnica e normativa", "icone": "livro", "links": [{"titulo": "Código de Trânsito Brasileiro (CTB)", "descricao": "Lei nº 9.503/1997, texto compilado no Planalto", "url": "https://www.planalto.gov.br/ccivil_03/leis/l9503compilado.htm"}, {"titulo": "MBFT · Volume I (competência municipal)", "descricao": "Resolução Contran nº 925/2022. Confira se há versão mais recente", "url": "https://www.gov.br/transportes/pt-br/assuntos/transito/conteudo-contran/resolucoes/Resolucao9252022.pdf"}, {"titulo": "Resoluções do Contran", "descricao": "Lista oficial no site do Ministério dos Transportes", "url": "https://www.gov.br/transportes/pt-br/assuntos/transito/conteudo-Senatran/resolucoes2"}]}, {"nome": "Mural de avisos", "icone": "mural", "links": [{"titulo": "Escalas especiais de eventos", "descricao": "Documento compartilhado da coordenação", "url": ""}, {"titulo": "Comunicados internos", "descricao": "Avisos e informativos da SMDSM", "url": ""}, {"titulo": "Saúde e bem-estar do servidor", "descricao": "Informativos e canais de apoio", "url": ""}]}]};
+const $ = s => document.querySelector(s);
+const b64 = u => btoa(String.fromCharCode(...u));
+const deb64 = s => Uint8Array.from(atob(s), c => c.charCodeAt(0));
+$('#json').value = JSON.stringify(EXEMPLO, null, 2);
+async function chave(senha, salt, it, uso) {
+  const base = await crypto.subtle.importKey('raw', new TextEncoder().encode(senha), 'PBKDF2', false, ['deriveKey']);
+  return crypto.subtle.deriveKey({ name: 'PBKDF2', salt, iterations: it, hash: 'SHA-256' }, base, { name: 'AES-GCM', length: 256 }, false, [uso]);
+}
+function msg(id, t, ok) { const m = $(id); m.textContent = t; m.className = 'msg ' + (ok ? 'ok' : 'erro'); }
+$('#btnAbrir').onclick = async () => {
+  try {
+    const txt = $('#blocoAtual').value.replace(/^[\s\S]*?>/, '').replace(/<\/script>[\s\S]*$/, '').trim() || $('#blocoAtual').value.trim();
+    const d = JSON.parse(txt);
+    const k = await chave($('#senhaAtual').value, deb64(d.s), d.it, 'decrypt');
+    const pt = await crypto.subtle.decrypt({ name: 'AES-GCM', iv: deb64(d.i) }, k, deb64(d.c));
+    $('#json').value = JSON.stringify(JSON.parse(new TextDecoder().decode(pt)), null, 2);
+    msg('#msgAbrir', 'Links atuais carregados na etapa 2.', true);
+  } catch (e) { msg('#msgAbrir', 'Não deu pra abrir: confira se colou a linha inteira e se a senha está certa.'); }
+};
+$('#btnGerar').onclick = async () => {
+  let dados;
+  try { dados = JSON.parse($('#json').value); if (!Array.isArray(dados.categorias)) throw 0; }
+  catch (e) { return msg('#msgGerar', 'A lista tem algum erro de formato (vírgula ou aspas faltando?).'); }
+  const s1 = $('#senha1').value, s2 = $('#senha2').value;
+  if (s1.length < 8) return msg('#msgGerar', 'Use uma senha com pelo menos 8 caracteres.');
+  if (s1 !== s2) return msg('#msgGerar', 'As duas senhas estão diferentes.');
+  const it = 250000, salt = crypto.getRandomValues(new Uint8Array(16)), iv = crypto.getRandomValues(new Uint8Array(12));
+  const k = await chave(s1, salt, it, 'encrypt');
+  const c = new Uint8Array(await crypto.subtle.encrypt({ name: 'AES-GCM', iv }, k, new TextEncoder().encode(JSON.stringify(dados))));
+  $('#saida').value = '<script type="application/json" id="portal-dados">' + JSON.stringify({ v: 1, it, s: b64(salt), i: b64(iv), c: b64(c) }) + '<\/script>';
+  msg('#msgGerar', 'Bloco gerado! Veja a etapa 3.', true);
+};
+$('#btnCopiar').onclick = async () => {
+  if (!$('#saida').value) return msg('#msgCopiar', 'Gere o bloco primeiro.');
+  try { await navigator.clipboard.writeText($('#saida').value); msg('#msgCopiar', 'Copiado!', true); }
+  catch (e) { $('#saida').select(); msg('#msgCopiar', 'Selecionei o texto: use Ctrl+C (ou Cmd+C).', true); }
+};
+</script>
+</body>
+</html>
