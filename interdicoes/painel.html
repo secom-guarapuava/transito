@@ -1,0 +1,110 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Painel de interdições · Trânsito Guarapuava</title>
+  <meta name="robots" content="noindex, nofollow">
+  <meta name="theme-color" content="#0b2463">
+  <link rel="icon" href="../assets/favicon.png">
+  <link rel="stylesheet" href="visual.css">
+  <script type="module" src="painel.js"></script>
+</head>
+<body>
+  <a class="pular" href="#conteudo">Pular para o conteúdo</a>
+  <header class="topo">
+    <div class="largura topo-in">
+      <a class="marca" href="./"><img src="marca-transito.png" alt="" width="43" height="47"><span>Trânsito Guarapuava</span></a>
+      <div class="topo-acoes"><a class="topo-link" href="./">Ver mural</a><button id="sair" class="topo-link" type="button" hidden>Sair</button></div>
+    </div>
+  </header>
+  <main id="conteudo" class="largura painel">
+    <div class="painel-titulo">
+      <h1>Painel de interdições</h1>
+      <p>Cadastre os bloqueios, revise os desvios e prepare a divulgação.</p>
+    </div>
+    <p class="alerta" id="demo" hidden>Demonstração com dados fictícios.</p>
+    <p id="painel-mensagem" class="mensagem" role="status">Carregando painel…</p>
+    <form class="bloco login" id="login" hidden>
+      <h2>Acesso operacional</h2>
+      <label>Senha de 4 dígitos
+        <input name="pin" type="password" inputmode="numeric" pattern="[0-9]{4}" maxlength="4" autocomplete="current-password" required>
+      </label>
+      <button class="botao primario" type="submit">Entrar</button>
+    </form>
+    <section id="operacao" aria-label="Gerenciar interdições" hidden>
+      <div class="gerenciar">
+        <label>Avisos cadastrados
+          <select id="cadastros"><option value="">Novo aviso</option></select>
+        </label>
+        <button class="botao" id="novo" type="button">Novo aviso</button>
+      </div>
+      <div class="painel-grade">
+        <form id="cadastro" class="bloco formulario">
+          <h2 id="form-titulo">Novo aviso</h2>
+          <fieldset>
+            <legend>Local da interdição</legend>
+            <label>Via interditada<input name="via" list="lista-vias" maxlength="120" placeholder="Ex.: Rua Saldanha Marinho" required></label>
+            <div class="pares">
+              <label>Identificar por<select name="modo"><option value="trecho">Trecho entre ruas</option><option value="endereco">Endereço com número</option></select></label>
+              <label>Bairro <span class="opcional">(opcional)</span><input name="bairro" maxlength="80" placeholder="Ex.: Centro"></label>
+            </div>
+            <div id="dados-trecho" class="pares">
+              <label>Rua de início<input name="de" list="lista-vias" maxlength="120" required></label>
+              <label>Rua de fim<input name="ate" list="lista-vias" maxlength="120" required></label>
+            </div>
+            <label id="dados-endereco" hidden>Número na via<input name="numero" maxlength="15" placeholder="Ex.: 1250" disabled required></label>
+            <datalist id="lista-vias"></datalist>
+            <button class="botao" id="gerar-mapa" type="button">Gerar mapa e sugerir desvios</button>
+            <button class="botao" id="tirar-desvios" type="button" hidden>Manter só o bloqueio no mapa</button>
+            <p id="status-mapa" class="mensagem" role="status"></p>
+          </fieldset>
+          <fieldset>
+            <legend>Período e motivo</legend>
+            <div class="pares">
+              <label>Início<input type="datetime-local" name="inicio" required></label>
+              <label>Término previsto<input type="datetime-local" name="fim" required></label>
+            </div>
+            <p class="ajuda">Horário de Guarapuava. Avisos programados exigem 48 horas de antecedência.</p>
+            <div class="pares">
+              <label>Tipo de bloqueio<select name="tipo"><option value="total">Interdição total</option><option value="parcial">Interdição parcial</option></select></label>
+              <label>Natureza<select name="natureza"><option value="programada">Programada</option><option value="emergencia">Emergencial</option></select></label>
+            </div>
+            <label>Motivo e orientações<textarea name="motivo" rows="3" maxlength="560" required placeholder="Informe o motivo. Para interdição parcial, descreva a faixa ou o sentido afetado."></textarea></label>
+            <label>Desvios para os motoristas<textarea name="desvio" rows="4" maxlength="900" placeholder="Informe as vias e o sentido do desvio."></textarea></label>
+            <p class="ajuda">Confira sentidos, conversões e condições das vias antes de divulgar.</p>
+            <label id="revisao-mapa" class="check" hidden><input name="revisado" type="checkbox"> Conferi o trecho e os desvios exibidos no mapa.</label>
+          </fieldset>
+          <div class="form-acoes">
+            <button class="botao" id="rascunho" type="button">Salvar rascunho</button>
+            <button class="botao primario" id="publicar" type="submit">Publicar aviso</button>
+            <button class="botao perigo" id="cancelar" type="button" hidden>Cancelar interdição</button>
+          </div>
+          <p class="mensagem" id="salvar-mensagem" role="status" tabindex="-1"></p>
+        </form>
+        <aside class="bloco producao">
+          <h2>Mapa e arte do aviso</h2>
+          <figure id="mapa-painel" hidden>
+            <canvas class="mapa" role="img" aria-label="Mapa do trecho interditado e dos desvios"></canvas>
+            <figcaption class="legenda-mapa"><span class="chave-bloqueio">Trecho interditado</span><span class="chave-desvio">Desvio</span><a href="https://www.openstreetmap.org/copyright">© OpenStreetMap</a></figcaption>
+          </figure>
+          <div class="filtros" role="group" aria-label="Formato da arte">
+            <button type="button" data-formato="post" aria-pressed="true">Post 4:5</button>
+            <button type="button" data-formato="story" aria-pressed="false">Story 9:16</button>
+            <button type="button" data-formato="banner" aria-pressed="false">Banner</button>
+          </div>
+          <canvas id="arte" class="arte" role="img" aria-label="Prévia da arte de divulgação"></canvas>
+          <div class="arte-acoes">
+            <button class="botao primario" id="baixar" type="button">Baixar PNG</button>
+            <button class="botao" id="copiar" type="button">Copiar legenda</button>
+          </div>
+          <label>Legenda editável<textarea id="legenda" rows="7"></textarea></label>
+          <button class="botao" type="button" id="refazer-legenda">Atualizar com os dados do aviso</button>
+          <p id="arte-mensagem" class="mensagem" role="status"></p>
+        </aside>
+      </div>
+    </section>
+  </main>
+  <footer class="rodape largura"><img src="marca-prefeitura.png" alt="Guarapuava, Governo Municipal" width="250" height="53"><span>Secretaria Municipal de Defesa Social e Mobilidade</span></footer>
+</body>
+</html>

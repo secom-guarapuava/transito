@@ -1,0 +1,78 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function operador() {
+      return request.auth != null &&
+        request.auth.uid == 'interdicoes-painel' &&
+        request.auth.token.interdicoes == true &&
+        request.auth.token.pinAte is int &&
+        request.auth.token.pinAte > request.time.toMillis();
+    }
+
+    function texto(d, campo, limite) {
+      return d[campo] is string && d[campo].size() <= limite;
+    }
+
+    function formato(d) {
+      let campos = [
+        'via', 'modo', 'de', 'ate', 'numero', 'bairro', 'inicio', 'fim', 'tipo', 'natureza',
+        'motivo', 'desvio', 'mapa', 'revisado', 'estado', 'atualizadoEm', 'publicadoEm', 'revisao'
+      ];
+      return d.keys().hasOnly(campos) && d.keys().hasAll(campos) &&
+        texto(d, 'via', 120) && texto(d, 'de', 120) && texto(d, 'ate', 120) &&
+        texto(d, 'numero', 15) && texto(d, 'bairro', 80) && texto(d, 'motivo', 560) &&
+        texto(d, 'desvio', 900) && texto(d, 'mapa', 110000) &&
+        d.modo in ['trecho', 'endereco'] && d.tipo in ['total', 'parcial'] &&
+        d.natureza in ['programada', 'emergencia'] && d.revisado is bool &&
+        d.inicio is int && d.fim is int && d.inicio >= 0 && d.fim >= 0 &&
+        d.inicio < 4102444800000 && d.fim < 4102444800000 &&
+        d.revisao is int && d.atualizadoEm == request.time;
+    }
+
+    function antecedencia(d) {
+      return d.natureza == 'emergencia' || d.inicio >= (request.time + duration.value(48, 'h')).toMillis();
+    }
+
+    function horarioOriginal(d) {
+      let anterior = resource.data;
+      return !d.diff(anterior).affectedKeys().hasAny(['inicio', 'natureza', 'via', 'de', 'ate', 'numero', 'modo', 'tipo']);
+    }
+
+    function publicavel(d) {
+      return d.via.matches('.*\\S.*') && d.motivo.size() > 0 &&
+        (d.modo == 'trecho' && d.de.size() > 0 && d.ate.size() > 0 && d.de != d.ate && d.numero == '' ||
+         d.modo == 'endereco' && d.numero.size() > 0 && d.de == '' && d.ate == '') &&
+        d.inicio > 0 && d.fim > d.inicio &&
+        (d.natureza == 'emergencia' || d.desvio.size() > 0) &&
+        (d.mapa == '' || d.revisado);
+    }
+
+    function rascunho(d) {
+      return d.estado == 'rascunho' && d.publicadoEm == null;
+    }
+
+    function primeiraPublicacao(d) {
+      return d.estado == 'publicado' && d.publicadoEm == request.time && publicavel(d) &&
+        d.fim > request.time.toMillis() && antecedencia(d);
+    }
+
+    function atualizar(d) {
+      let anterior = resource.data;
+      return anterior.estado == 'rascunho' && (rascunho(d) || primeiraPublicacao(d)) ||
+        anterior.estado == 'publicado' && d.publicadoEm == anterior.publicadoEm && (
+          d.estado == 'publicado' && publicavel(d) && (horarioOriginal(d) || antecedencia(d)) ||
+          d.estado == 'cancelado' &&
+            d.diff(anterior).affectedKeys().hasOnly(['estado', 'atualizadoEm', 'revisao'])
+        );
+    }
+
+    match /interdicoes/{id} {
+      allow read: if resource.data.estado in ['publicado', 'cancelado'] || operador();
+      allow create: if operador() && formato(request.resource.data) && request.resource.data.revisao == 1 &&
+        (rascunho(request.resource.data) || primeiraPublicacao(request.resource.data));
+      allow update: if operador() && formato(request.resource.data) &&
+        request.resource.data.revisao == resource.data.revisao + 1 && atualizar(request.resource.data);
+    }
+
+  }
+}

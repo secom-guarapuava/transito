@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Interdições de trânsito em Guarapuava</title>
+  <meta name="description" content="Consulte bloqueios, datas e rotas alternativas nas vias de Guarapuava.">
+  <meta name="theme-color" content="#0b2463">
+  <link rel="icon" href="../assets/favicon.png">
+  <link rel="stylesheet" href="visual.css">
+  <script type="module" src="mural.js"></script>
+</head>
+<body>
+  <a class="pular" href="#conteudo">Pular para o conteúdo</a>
+  <header class="topo">
+    <div class="largura topo-in">
+      <a class="marca" href="../"><img src="marca-transito.png" alt="" width="43" height="47"><span>Trânsito Guarapuava</span></a>
+      <a class="topo-link" href="../">Site educativo</a>
+    </div>
+  </header>
+  <main id="conteudo">
+    <section class="abertura">
+      <div class="largura">
+        <p class="sobretitulo">Mobilidade urbana</p>
+        <h1>Interdições de trânsito</h1>
+        <p>Consulte os trechos com bloqueio, os horários e os desvios em Guarapuava.</p>
+      </div>
+    </section>
+    <section class="largura mural" aria-label="Avisos de interdição">
+      <p class="alerta" id="demo" hidden>Ambiente de demonstração. Os avisos são fictícios.</p>
+      <div class="mural-grade" id="mural-grade">
+        <div class="mural-lista">
+          <h2>Avisos</h2>
+          <div class="filtros" role="group" aria-label="Filtrar avisos">
+            <button type="button" data-filtro="todos" aria-pressed="true">Todos</button>
+            <button type="button" data-filtro="andamento" aria-pressed="false">Em andamento</button>
+            <button type="button" data-filtro="programado" aria-pressed="false">Programadas</button>
+            <button type="button" data-filtro="historico" aria-pressed="false">Histórico</button>
+          </div>
+          <p class="mensagem" id="mural-mensagem" role="status">Carregando avisos…</p>
+          <ul class="avisos" id="avisos"></ul>
+        </div>
+        <article id="aviso" class="aviso-detalhe" aria-label="Detalhes do aviso" hidden></article>
+      </div>
+    </section>
+  </main>
+  <footer class="rodape largura">
+    <img src="marca-prefeitura.png" alt="Guarapuava, Governo Municipal" width="250" height="53">
+    <span>Secretaria Municipal de Defesa Social e Mobilidade</span>
+    <a href="painel.html">Acesso operacional</a>
+  </footer>
+</body>
+</html>

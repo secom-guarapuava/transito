@@ -104,6 +104,8 @@ a{color:var(--azul)}
   background:repeating-linear-gradient(90deg,var(--amarelo) 0 8px,transparent 8px 13px);transform:scaleX(0);transition:transform .25s}
 .nav-links a:hover,.nav-links a.ativo{color:var(--amarelo)}
 .nav-links a:hover::after,.nav-links a.ativo::after{transform:scaleX(1)}
+.nav-links a.nav-interdicoes{background:var(--amarelo);color:var(--tinta)}
+.nav-links a.nav-interdicoes::after{display:none}
 .nav-links a.agente{background:rgba(255,255,255,.12);border:1.5px solid rgba(255,255,255,.28);display:flex;gap:6px;align-items:center;margin-left:6px}
 .nav-links a.agente svg{width:15px;height:15px}
 .nav-links a.agente::after{display:none}
@@ -817,6 +819,7 @@ h2{line-height:1.14;margin-bottom:4px}
     </a>
     <nav aria-label="Seções do site">
       <ul class="nav-links">
+        <li><a class="nav-interdicoes" href="interdicoes/">Interdições</a></li>
         <li><a href="#semaforo">Semáforo</a></li>
         <li><a href="#regras">Regras</a></li>
         <li><a href="#placas">Placas</a></li>
@@ -1214,6 +1217,7 @@ h2{line-height:1.14;margin-bottom:4px}
     <div>
       <h4>No site</h4>
       <ul>
+        <li><a href="interdicoes/">Interdições de trânsito</a></li>
         <li><a href="#semaforo">O semáforo</a></li>
         <li><a href="#placas">Placas</a></li>
         <li><a href="#missoes">Missões</a></li>
@@ -1229,7 +1233,7 @@ h2{line-height:1.14;margin-bottom:4px}
       </ul>
     </div>
   </div>
-  <div class="credito"><span>© Prefeitura Municipal de Guarapuava</span><span>Nenhum dado deste site é enviado ou guardado: tudo acontece no seu aparelho.</span></div>
+  <div class="credito"><span>© Prefeitura Municipal de Guarapuava</span><span>As atividades educativas acontecem no seu aparelho.</span></div>
 </footer>
 
 <!-- ============ PORTAL DO AGENTE ============ -->

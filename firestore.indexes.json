@@ -1,0 +1,15 @@
+{
+  "indexes": [
+    {
+      "collectionGroup": "interdicoes",
+      "queryScope": "COLLECTION",
+      "fields": [
+        { "fieldPath": "estado", "order": "ASCENDING" },
+        { "fieldPath": "fim", "order": "ASCENDING" }
+      ]
+    }
+  ],
+  "fieldOverrides": [
+    { "collectionGroup": "interdicoes", "fieldPath": "mapa", "indexes": [] }
+  ]
+}
