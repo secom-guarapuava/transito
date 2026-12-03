@@ -1,12 +1,17 @@
 rules_version = '2';
+
+// /interdicoes/{id}: localização, texto, tipo, período em milissegundos,
+// mapa serializado e revisão. atualizadoEm e publicadoEm usam o relógio
+// do servidor. Rascunhos são privados. A leitura pública abrange avisos
+// publicados e cancelados, com a primeira publicação preservada.
 service cloud.firestore {
   match /databases/{database}/documents {
     function operador() {
       return request.auth != null &&
         request.auth.uid == 'interdicoes-painel' &&
-        request.auth.token.interdicoes == true &&
-        request.auth.token.pinAte is int &&
-        request.auth.token.pinAte > request.time.toMillis();
+        request.auth.token.firebase.sign_in_provider == 'password' &&
+        request.auth.token.auth_time is int &&
+        request.auth.token.auth_time * 1000 > (request.time - duration.value(8, 'h')).toMillis();
     }
 
     function texto(d, campo, limite) {

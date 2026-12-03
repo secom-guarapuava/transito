@@ -1,6 +1,15 @@
 import { abrirDemonstracao, config } from './config.js';
 import { HISTORICO } from './avisos.js';
 
+export const contaDoPainel = {
+  uid: 'interdicoes-painel',
+  email: 'painel-interdicoes@transito-guarapuava.firebaseapp.com'
+};
+const duracaoDaSessao = 8 * 60 * 60 * 1000;
+
+// O Firebase exige uma senha de pelo menos seis caracteres.
+export const senhaDoPainel = pin => 'Transito-Gua#' + pin;
+
 export async function abrirBanco() {
   if (abrirDemonstracao) return abrirDemonstracao();
   if (!config.firebase?.projectId) return null;
@@ -19,7 +28,7 @@ export async function abrirBanco() {
     return { ...valor, id: doc.id, publicadoEm: valor.publicadoEm?.toMillis() ?? null };
   };
 
-  let authApi, auth, validarPin;
+  let authApi, auth;
   return {
     async listarPublicados() {
       const resultados = await db.getDocs(db.query(avisos,
@@ -33,13 +42,8 @@ export async function abrirBanco() {
       return valor && ['publicado', 'cancelado'].includes(valor.estado) ? valor : null;
     },
     async observarAcesso(callback) {
-      const [api, funcoes] = await Promise.all([
-        import(versao + 'firebase-auth.js'), import(versao + 'firebase-functions.js')
-      ]);
-      authApi = api;
+      authApi = await import(versao + 'firebase-auth.js');
       auth = authApi.getAuth(app);
-      validarPin = funcoes.httpsCallable(
-        funcoes.getFunctions(app, 'southamerica-east1'), 'abrirPainelInterdicoes');
       await authApi.setPersistence(auth, authApi.browserSessionPersistence);
       let expirar, observado;
       return authApi.onIdTokenChanged(auth, async usuario => {
@@ -51,14 +55,15 @@ export async function abrirBanco() {
         try {
           const { claims } = await authApi.getIdTokenResult(usuario);
           if (auth.currentUser !== usuario) return;
-          const restante = Number(claims.pinAte) - Date.now();
-          if (usuario.uid !== 'interdicoes-painel' || claims.interdicoes !== true || !(restante > 0)) {
+          const restante = Number(claims.auth_time) * 1000 + duracaoDaSessao - Date.now();
+          if (usuario.uid !== contaDoPainel.uid || claims.firebase?.sign_in_provider !== 'password' || !(restante > 0)) {
+            observado = undefined;
             return callback(false, 'Digite a senha para acessar o painel.');
           }
-          expirar = setTimeout(
-            () => callback(false, 'A sessão expirou. Digite a senha para entrar de novo.'),
-            restante
-          );
+          expirar = setTimeout(() => {
+            observado = undefined;
+            callback(false, 'A sessão expirou. Digite a senha para entrar de novo.');
+          }, restante);
           // A renovação automática do token não recarrega um formulário aberto.
           if (usuario !== observado) {
             observado = usuario;
@@ -70,9 +75,8 @@ export async function abrirBanco() {
       });
     },
     async entrar(pin) {
-      const { data } = await validarPin({ pin });
-      if (auth.currentUser) await authApi.signOut(auth);
-      await authApi.signInWithCustomToken(auth, data.token);
+      if (!/^[0-9]{4}$/.test(pin)) throw new Error('Digite os quatro dígitos.');
+      await authApi.signInWithEmailAndPassword(auth, contaDoPainel.email, senhaDoPainel(pin));
     },
     sair() {
       return authApi.signOut(auth);

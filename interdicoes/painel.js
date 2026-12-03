@@ -245,8 +245,9 @@ function eventos() {
       login.reset();
     } catch (erro) {
       const mensagens = {
-        'functions/permission-denied': 'Senha incorreta.',
-        'functions/resource-exhausted': 'Limite de tentativas atingido. Tente novamente em alguns minutos.'
+        'auth/invalid-credential': 'Senha incorreta.',
+        'auth/wrong-password': 'Senha incorreta.',
+        'auth/too-many-requests': 'Limite de tentativas atingido. Tente novamente em alguns minutos.'
       };
       informar(painelMensagem, mensagens[erro.code] ?? (config.demonstracao ? erro.message : 'Não foi possível verificar a senha. Tente novamente.'), true);
       login.elements.pin.select();
